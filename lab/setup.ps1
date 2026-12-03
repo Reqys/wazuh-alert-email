@@ -60,6 +60,13 @@ Write-Host 'Starting n8n, Mailpit and the agent web01...'
 Invoke-Docker compose up -d --remove-orphans | Out-Null
 Pop-Location
 
+# A web01 left over from an earlier lab (container removed, still registered) blocks the new one
+foreach ($line in (docker exec $manager /var/ossec/bin/agent_control -l)) {
+    if ($line -match 'ID: (\d+), Name: web01,.*(Disconnected|Never connected)') {
+        Invoke-Docker exec $manager /var/ossec/bin/manage_agents -r $Matches[1] | Out-Null
+    }
+}
+
 # --- 3. Agent: watch a test log ----------------------------------------------
 Invoke-Docker exec $agent sh -c ("touch /var/log/test-auth.log; grep -q test-auth.log /var/ossec/etc/ossec.conf || " +
     "sed -i 's#</ossec_config>#  <localfile><log_format>syslog</log_format><location>/var/log/test-auth.log</location></localfile>\n</ossec_config>#' /var/ossec/etc/ossec.conf; " +
