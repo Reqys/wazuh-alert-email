@@ -1,0 +1,75 @@
+[
+  {
+    "rule": { "level": 10, "description": "sshd: brute force trying to get access to the system. Non existent user.", "id": "5712", "firedtimes": 3, "groups": ["syslog", "sshd", "authentication_failures"], "mitre": { "id": ["T1110"], "tactic": ["Credential Access"], "technique": ["Brute Force"] } },
+    "agent": { "id": "001", "name": "web01", "ip": "10.0.1.11" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "sshd" },
+    "data": { "srcip": "203.0.113.50", "srcuser": "admin" }, "location": "/var/log/auth.log",
+    "full_log": "Dec  3 13:28:29 web01 sshd[3010]: Failed password for invalid user admin from 203.0.113.50 port 40010 ssh2"
+  },
+  {
+    "rule": { "level": 10, "description": "sshd: brute force trying to get access to the system. Authentication failed.", "id": "5763", "firedtimes": 1, "groups": ["syslog", "sshd", "authentication_failures"], "mitre": { "id": ["T1110"], "tactic": ["Credential Access"], "technique": ["Brute Force"] } },
+    "agent": { "id": "002", "name": "web02", "ip": "10.0.1.12" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "sshd" },
+    "data": { "srcip": "203.0.113.50", "dstuser": "root" }, "location": "/var/log/auth.log",
+    "full_log": "Dec  3 13:28:30 web02 sshd[3100]: Failed password for root from 203.0.113.50 port 51108 ssh2"
+  },
+  {
+    "rule": { "level": 12, "description": "Multiple authentication failures followed by a success.", "id": "40112", "firedtimes": 1, "groups": ["syslog", "attacks"], "mitre": { "id": ["T1078", "T1110"], "tactic": ["Initial Access", "Credential Access"], "technique": ["Valid Accounts", "Brute Force"] } },
+    "agent": { "id": "001", "name": "web01", "ip": "10.0.1.11" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "sshd" },
+    "data": { "srcip": "203.0.113.50", "srcport": "55555", "dstuser": "root" }, "location": "/var/log/auth.log",
+    "previous_output": "Dec  3 13:28:29 web01 sshd[3100]: Failed password for root from 203.0.113.50 port 51109 ssh2\nDec  3 13:28:29 web01 sshd[3100]: Failed password for root from 203.0.113.50 port 51108 ssh2",
+    "full_log": "Dec  3 13:28:31 web01 sshd[3101]: Accepted password for root from 203.0.113.50 port 55555 ssh2"
+  },
+  {
+    "rule": { "level": 7, "description": "Integrity checksum changed.", "id": "550", "firedtimes": 1, "groups": ["ossec", "syscheck", "syscheck_entry_modified", "syscheck_file"], "mitre": { "id": ["T1565.001"], "tactic": ["Impact"], "technique": ["Stored Data Manipulation"] } },
+    "agent": { "id": "003", "name": "app01", "ip": "10.0.2.21" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "syscheck_integrity_changed" },
+    "syscheck": { "path": "/etc/ssh/sshd_config", "event": "modified", "changed_attributes": ["size", "mtime", "md5", "sha1", "sha256"], "uname_after": "root" },
+    "location": "syscheck", "full_log": "File '/etc/ssh/sshd_config' modified\nMode: scheduled\nChanged attributes: size,mtime,md5,sha1,sha256"
+  },
+  {
+    "rule": { "level": 7, "description": "Integrity checksum changed.", "id": "550", "firedtimes": 1, "groups": ["ossec", "syscheck", "syscheck_entry_modified", "syscheck_file"], "mitre": { "id": ["T1565.001"], "tactic": ["Impact"], "technique": ["Stored Data Manipulation"] } },
+    "agent": { "id": "004", "name": "app02", "ip": "10.0.2.22" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "syscheck_integrity_changed" },
+    "syscheck": { "path": "/etc/ssh/sshd_config", "event": "modified", "changed_attributes": ["size", "mtime", "md5", "sha1", "sha256"], "uname_after": "root" },
+    "location": "syscheck", "full_log": "File '/etc/ssh/sshd_config' modified\nMode: scheduled\nChanged attributes: size,mtime,md5,sha1,sha256"
+  },
+  {
+    "rule": { "level": 7, "description": "Integrity checksum changed.", "id": "550", "firedtimes": 1, "groups": ["ossec", "syscheck", "syscheck_entry_modified", "syscheck_file"], "mitre": { "id": ["T1565.001"], "tactic": ["Impact"], "technique": ["Stored Data Manipulation"] } },
+    "agent": { "id": "005", "name": "app03", "ip": "10.0.2.23" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "syscheck_integrity_changed" },
+    "syscheck": { "path": "/etc/sudoers", "event": "modified", "changed_attributes": ["size", "mtime", "md5", "sha1", "sha256"], "uname_after": "root" },
+    "location": "syscheck", "full_log": "File '/etc/sudoers' modified\nMode: scheduled\nChanged attributes: size,mtime,md5,sha1,sha256"
+  },
+  {
+    "rule": { "level": 13, "description": "CVE-2024-6387 affects openssh-server", "id": "23506", "firedtimes": 1, "groups": ["vulnerability-detector"] },
+    "agent": { "id": "006", "name": "db01", "ip": "10.0.3.31" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "json" },
+    "data": { "vulnerability": { "cve": "CVE-2024-6387", "severity": "Critical", "title": "CVE-2024-6387 affects openssh-server", "package": { "name": "openssh-server", "version": "1:9.6p1-3ubuntu13" }, "cvss": { "cvss3": { "base_score": "8.1" } }, "status": "Active" } },
+    "location": "vulnerability-detector"
+  },
+  {
+    "rule": { "level": 13, "description": "CVE-2024-3094 affects liblzma5", "id": "23506", "firedtimes": 2, "groups": ["vulnerability-detector"] },
+    "agent": { "id": "006", "name": "db01", "ip": "10.0.3.31" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "json" },
+    "data": { "vulnerability": { "cve": "CVE-2024-3094", "severity": "Critical", "title": "CVE-2024-3094 affects liblzma5", "package": { "name": "liblzma5", "version": "5.6.0-0.2" }, "cvss": { "cvss3": { "base_score": "10.0" } }, "status": "Active" } },
+    "location": "vulnerability-detector"
+  },
+  {
+    "rule": { "level": 10, "description": "Multiple Windows Logon Failures", "id": "60204", "firedtimes": 1, "groups": ["windows", "windows_security", "authentication_failures"], "mitre": { "id": ["T1110"], "tactic": ["Credential Access"], "technique": ["Brute Force"] } },
+    "agent": { "id": "007", "name": "dc01", "ip": "10.0.5.10" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "windows_eventchannel" },
+    "data": { "win": { "system": { "eventID": "4625", "providerName": "Microsoft-Windows-Security-Auditing", "channel": "Security", "computer": "dc01.corp.example.com" }, "eventdata": { "targetUserName": "j.smith", "ipAddress": "10.0.5.23", "logonType": "3", "workstationName": "WS-0423", "status": "0xc000006d", "subStatus": "0xc000006a" } } },
+    "location": "EventChannel"
+  },
+  {
+    "rule": { "level": 12, "description": "VirusTotal: Alert - /var/www/uploads/invoice.php - 41 engines detected this file", "id": "87105", "firedtimes": 1, "groups": ["virustotal"], "mitre": { "id": ["T1203"], "tactic": ["Execution"], "technique": ["Exploitation for Client Execution"] } },
+    "agent": { "id": "001", "name": "web01", "ip": "10.0.1.11" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "json" },
+    "data": { "virustotal": { "found": "1", "malicious": "1", "positives": "41", "total": "70", "source": { "file": "/var/www/uploads/invoice.php", "sha1": "3395856ce81f2b7382dee72602f798b642f14140" }, "permalink": "https://www.virustotal.com/gui/file/275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f/detection" } },
+    "location": "virustotal"
+  },
+  {
+    "rule": { "level": 12, "description": "Payment API: signature check failed for a callback", "id": "100200", "firedtimes": 1, "groups": ["local", "payment_api"] },
+    "agent": { "id": "008", "name": "pay01", "ip": "10.0.4.41" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "payment-api" },
+    "data": { "status": "rejected" }, "location": "/var/log/payment-api/app.log",
+    "full_log": "2026-12-03T13:28:31Z ERROR callback rejected: signature mismatch merchant=4411 order=A-99812 remote=10.0.4.7"
+  },
+  {
+    "rule": { "level": 3, "description": "Successful sudo to ROOT executed.", "id": "5402", "firedtimes": 4, "groups": ["syslog", "sudo"], "mitre": { "id": ["T1548.003"], "tactic": ["Privilege Escalation"], "technique": ["Sudo and Sudo Caching"] } },
+    "agent": { "id": "003", "name": "app01", "ip": "10.0.2.21" }, "manager": { "name": "wazuh.manager" }, "decoder": { "name": "sudo" },
+    "data": { "srcuser": "deploy", "dstuser": "root", "command": "/usr/bin/systemctl restart app" }, "location": "/var/log/auth.log",
+    "full_log": "Dec  3 13:28:31 app01 sudo:   deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/systemctl restart app"
+  }
+]

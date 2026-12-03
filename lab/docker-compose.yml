@@ -1,0 +1,55 @@
+name: wazuh-alert-lab
+
+# Local lab for the Wazuh -> n8n -> grouped SOC email workflow.
+# Joins the network of the official wazuh-docker single-node stack, which must
+# already be running (see README).
+#
+#   n8n:     http://localhost:5678   (lab owner: admin@lab.example.com / Lab-only-pass-123)
+#   Mailbox: http://localhost:8025   (Mailpit catches every email, nothing leaves your PC)
+
+services:
+  n8n:
+    image: n8nio/n8n:${N8N_VERSION:-latest}
+    hostname: n8n
+    environment:
+      GENERIC_TIMEZONE: Europe/Istanbul
+      TZ: Europe/Istanbul
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./import:/import:ro
+    ports:
+      - "127.0.0.1:5678:5678"
+    networks: [wazuh]
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    hostname: mailpit
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks: [wazuh]
+    restart: unless-stopped
+
+  # A real Wazuh agent, so real alerts flow too (the fake SSH attack is written to its log)
+  web01:
+    image: wazuh/wazuh-agent:${WAZUH_VERSION:-4.14.11}
+    hostname: web01
+    environment:
+      WAZUH_MANAGER_SERVER: wazuh.manager
+      WAZUH_AGENT_NAME: web01
+    networks: [wazuh]
+    restart: unless-stopped
+
+networks:
+  wazuh:
+    name: single-node_default
+    external: true
+
+volumes:
+  n8n_data:

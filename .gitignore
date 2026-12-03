@@ -1,0 +1,6 @@
+# lab secrets and generated import files
+lab/import/
+.env
+*.log
+__pycache__/
+node_modules/
